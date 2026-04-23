@@ -20,6 +20,8 @@ warnings.filterwarnings('ignore')
 # ---------------------------------------------------------
 print("1. Loading the pre-labeled dataset...")
 df_sample = pd.read_csv("data/final_ground_truth.csv")
+# Drop rows with null reviews
+df_sample = df_sample.dropna(subset=['Review'])
 print(f"   => Successfully loaded {len(df_sample)} records.\n")
 
 # Map final labels to binary label_text if needed (though we'll use 'ground_truth' directly)
@@ -98,9 +100,14 @@ schemes = {
 }
 
 # Save each computed scheme to its own CSV file (Only containing the processed Review and ground_truth)
-df_sample[['Scheme1_Review', 'ground_truth']].rename(columns={'Scheme1_Review': 'Review'}).to_csv("data/scheme1.csv", index=False)
-df_sample[['Scheme2_Review', 'ground_truth']].rename(columns={'Scheme2_Review': 'Review'}).to_csv("data/scheme2.csv", index=False)
-df_sample[['Scheme3_Review', 'ground_truth']].rename(columns={'Scheme3_Review': 'Review'}).to_csv("data/scheme3.csv", index=False)
+for scheme_col, filename in zip(['Scheme1_Review', 'Scheme2_Review', 'Scheme3_Review'], ['scheme1.csv', 'scheme2.csv', 'scheme3.csv']):
+    temp_df = df_sample[[scheme_col, 'ground_truth']].rename(columns={scheme_col: 'Review'}).copy()
+    # Remove nulls or empty reviews after preprocessing
+    temp_df = temp_df.dropna(subset=['Review'])
+    temp_df['Review'] = temp_df['Review'].astype(str).str.strip()
+    temp_df = temp_df[(temp_df['Review'] != "") & (temp_df['Review'].str.lower() != "nan")]
+    temp_df.to_csv(f"data/{filename}", index=False)
+
 print("   => Saved independent scheme datasets to 'scheme1.csv', 'scheme2.csv', and 'scheme3.csv'.")
 
 #

@@ -276,14 +276,19 @@ for scheme, fpath in BOW_FILES.items():
 
     print(f"  Loading {os.path.basename(fpath)} …")
 
-    bow_X = pd.read_csv(fpath)
-    
-    if "target" in bow_X.columns:
-        bow_X = bow_X.drop(columns=["target"])
+    bow_df = pd.read_csv(fpath)
 
-    bow_X = bow_X.reset_index(drop=True)     # ensure index alignment
+    if "target" in bow_df.columns:
+        bow_y = bow_df["target"].map(lambda x: 1 if str(x).lower().strip() in ['1', 'true', 'positive'] else 0)
+        bow_X = bow_df.drop(columns=["target"])
+    else:
+        bow_y = labels
+        bow_X = bow_df
 
-    result = build_and_evaluate(scheme, bow_X, labels, "BoW")
+    bow_X = bow_X.reset_index(drop=True)
+    bow_y = bow_y.reset_index(drop=True)
+
+    result = build_and_evaluate(scheme, bow_X, bow_y, "BoW")
 
     bow_results[scheme] = result
 

@@ -106,7 +106,7 @@ def predict_sentiment_bing_liu(text):
 print("   -> Evaluating Lexical Models on all schemes...")
 for i in range(1, 4):
     scheme = f"Scheme {i}"
-    filename = f"scheme{i}.csv"
+    filename = f"data/scheme{i}.csv"
     try:
         df = pd.read_csv(filename)
         df['ground_truth'] = df['ground_truth'].str.capitalize()
@@ -136,8 +136,8 @@ ml_models = {
 
 for i in range(1, 4):
     scheme = f"Scheme {i}"
-    bow_file = f"bow_features_schema{i}.csv"
-    glove_file = f"glove_features_schema{i}.csv"
+    bow_file = f"data/bow_features_schema{i}.csv"
+    glove_file = f"data/glove_features_schema{i}.csv"
     
     # BOW Evaluation
     try:
